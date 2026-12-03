@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anti-Scam Teen — тренажёр цифровой безопасности</title>
+<style>
+  /* ===== ЦВЕТА: меняйте здесь, чтобы перекрасить весь сайт ===== */
+  :root {
+    --bg: #e8edf7;
+    --card: #ffffff;
+    --chat: #f1f4fa;
+    --text: #1d2433;
+    --muted: #5f6b80;
+    --accent: #4f46e5;
+    --good: #15803d;
+    --good-bg: #e7f7ec;
+    --warn: #a16207;
+    --warn-bg: #fef6dc;
+    --bad: #b91c1c;
+    --bad-bg: #fdeaea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* Окно «мессенджера» */
+  .app {
+    width: 100%;
+    max-width: 620px;
+    height: min(860px, calc(100vh - 40px));
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(30, 41, 90, .18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Верхняя панель */
+  .topbar { padding: 14px 20px; border-bottom: 1px solid #e3e7f0; }
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  #scenarioNumber { color: var(--muted); }
+  .progress { height: 12px; background: #e3e7f0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width .6s, background-color .6s; }
+
+  /* Экраны */
+  .screen { flex: 1; overflow-y: auto; padding: 22px; }
+  .center { text-align: center; display: flex; flex-direction: column; }
+  .center > :first-child { margin-top: auto; }
+  .center > :last-child { margin-bottom: auto; }
+  .logo { font-size: 64px; }
+  h1 { font-size: 30px; margin: 8px 0 12px; }
+  h2 { font-size: 22px; margin-bottom: 8px; }
+  h3 { font-size: 16px; margin: 12px 0 4px; }
+  .lead { color: var(--muted); margin-bottom: 16px; }
+
+  .note {
+    background: var(--good-bg);
+    color: var(--good);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+
+  /* Кнопки */
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+  .btn-main {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 24px;
+    font-weight: 700;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .btn-main:hover { filter: brightness(1.1); }
+
+  .btn-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid #d9def0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    color: var(--text);
+  }
+  .btn-option:hover:not(:disabled) { border-color: var(--accent); background: #f5f4ff; }
+  .btn-option:disabled { cursor: default; opacity: .55; }
+  .btn-option.chosen { opacity: 1; font-weight: 600; }
+  .btn-option.safe   { border-color: var(--good); background: var(--good-bg); opacity: 1; }
+  .btn-option.risky.chosen  { border-color: var(--warn); background: var(--warn-bg); }
+  .btn-option.danger.chosen { border-color: var(--bad);  background: var(--bad-bg); }
+
+  /* Чат */
+  .sender { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .sender-name { font-weight: 700; }
+  .sender-status { font-size: 13px; color: var(--muted); }
+
+  .chat { background: var(--chat); border-radius: 18px; padding: 14px; }
+  .bubble {
+    background: #fff;
+    border-radius: 4px 18px 18px 18px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    width: fit-content;
+    max-width: 92%;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    overflow-wrap: anywhere;
+    animation: appear .35s ease both;
+  }
+  .question { font-weight: 700; margin-top: 16px; }
+
+  /* Разбор ответа */
+  .feedback { border-radius: 16px; padding: 16px; margin: 18px 0 14px; animation: appear .35s ease both; }
+  .feedback.safe   { background: var(--good-bg); }
+  .feedback.risky  { background: var(--warn-bg); }
+  .feedback.danger { background: var(--bad-bg); }
+  .tag {
+    display: inline-block;
+    background: #fff;
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* Финал */
+  .score { font-size: 56px; font-weight: 800; color: var(--accent); }
+  .rank { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .rules { text-align: left; background: var(--chat); border-radius: 16px; padding: 16px 16px 16px 36px; margin: 16px 0; }
+  .rules li { margin-bottom: 8px; }
+
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Телефоны: окно на весь экран */
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .app { height: 100vh; height: 100dvh; border-radius: 0; }
+    .screen { padding: 16px; }
+    h1 { font-size: 26px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="app">
+
+  <!-- Верхняя панель: индекс защиты и номер сценария -->
+  <header class="topbar hidden" id="topbar">
+    <div class="topbar-row">
+      <span>🛡️ Индекс киберзащиты: <span id="indexValue">50%</span></span>
+      <span id="scenarioNumber"></span>
+    </div>
+    <div class="progress" id="progress" role="progressbar" aria-label="Индекс киберзащиты" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <!-- СТАРТОВЫЙ ЭКРАН: тексты меняйте прямо здесь -->
+  <section class="screen center" id="startScreen">
+    <div class="logo">🛡️</div>
+    <h1>Anti-Scam Teen</h1>
+    <p class="lead">Мошенники пишут в чатах, играх и соцсетях. Здесь можно потренироваться распознавать их уловки без всякого риска. Тебя ждут 4 ситуации: выбери, как поступить, и узнай, почему это безопасно или опасно.</p>
+    <p class="note">🔒 Настоящие пароли, коды и личные данные <b>не нужны</b>. Все персонажи и ссылки выдуманы.</p>
+    <button class="btn-main" id="startButton">Начать игру</button>
+  </section>
+
+  <!-- ЭКРАН СИТУАЦИИ: заполняется из массива SCENARIOS -->
+  <section class="screen hidden" id="gameScreen">
+    <div class="sender">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div>
+        <div class="sender-name" id="senderName"></div>
+        <div class="sender-status" id="senderStatus"></div>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <p class="question">Что ты сделаешь?</p>
+    <div id="options"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="btn-main hidden" id="nextButton"></button>
+  </section>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <section class="screen center hidden" id="finalScreen">
+    <div class="logo" id="rankIcon"></div>
+    <p class="lead">Твой итоговый индекс киберзащиты</p>
+    <div class="score" id="finalScore"></div>
+    <div class="rank" id="rankTitle"></div>
+    <p id="rankText"></p>
+    <ol class="rules">
+      <li><b>Никому не сообщай коды из SMS и пароли.</b> Ни другу, ни «поддержке», ни «банку».</li>
+      <li><b>Не спеши.</b> Если торопят или пугают, остановись и проверь всё сам через официальное приложение, сайт или номер.</li>
+      <li><b>Не плати и не входи в аккаунт по чужим ссылкам.</b> Если сомневаешься, покажи сообщение взрослому, которому доверяешь.</li>
+    </ol>
+    <button class="btn-main" id="restartButton">Пройти заново</button>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   1. НАСТРОЙКИ
+   ========================================================= */
+const START_INDEX = 50;   // с какого процента начинается игра
+
+// Сколько процентов даёт каждый тип ответа.
+// Если меняете число сценариев, измените и эти значения.
+const POINTS = { safe: 12.5, risky: 0, danger: -12.5 };
+
+// Заголовки разбора ответа
+const VERDICTS = {
+  safe:   "✅ Безопасно! Отличное решение",
+  risky:  "⚠️ Рискованно: можно надёжнее",
+  danger: "⛔ Опасно! Так мошенник получит своё"
+};
+
+/* =========================================================
+   2. СЦЕНАРИИ: здесь меняются все тексты ситуаций.
+   messages — сообщения собеседника (каждое в своём «пузыре»).
+   type у варианта: "safe", "risky" или "danger".
+   Не удаляйте кавычки и запятые!
+   ========================================================= */
+const SCENARIOS = [
+  {
+    avatar: "🎮",
+    name: "FreeSkins_Bot",
+    status: "Незнакомый аккаунт в игровом чате",
+    messages: [
+      "Привет! 🎉 Раздаём 5000 кристаллов и легендарный скин ВСЕМ игрокам!",
+      "Войди в свой игровой аккаунт тут: pixelarena-gift.example/login",
+      "Осталось всего 20 подарков!"
+    ],
+    scheme: "Фишинг",
+    sign: "Слишком щедрый подарок, незнакомый отправитель, посторонний адрес сайта и просьба ввести пароль. «Осталось 20 подарков» подгоняет тебя.",
+    advice: "Не открывай ссылку, пожалуйся на аккаунт и заблокируй его. Акции проверяй только внутри самой игры или на её официальном сайте.",
+    options: [
+      { type: "danger", text: "Перейду по ссылке и войду в аккаунт, пока подарки не кончились",
+        result: "Это поддельная страница входа. Введённые логин и пароль попадут к мошеннику, и он может забрать аккаунт." },
+      { type: "risky", text: "Открою ссылку, только чтобы посмотреть, но пароль вводить не буду",
+        result: "Пароль ты не отдаёшь, но подозрительный сайт может выманивать другие данные или предлагать вредные файлы. Лучше не открывать." },
+      { type: "safe", text: "Не буду переходить, пожалуюсь на аккаунт и заблокирую его",
+        result: "Ты сохранил(а) аккаунт и помог(ла) защитить других игроков." }
+    ]
+  },
+  {
+    avatar: "🧑",
+    name: "Артём (из параллельного класса)",
+    status: "Пишет в мессенджере",
+    messages: [
+      "Привет! Выручай 🙏 Я не могу зайти в свой аккаунт.",
+      "Я указал твой номер, чтобы получить код. Тебе сейчас придёт SMS.",
+      "Скинь цифры из неё, только быстро!"
+    ],
+    scheme: "Кража SMS-кода",
+    sign: "Просят прислать код из SMS. Код, пришедший на твой номер, обычно открывает доступ к твоему аккаунту. А знакомого могли взломать и писать от его имени.",
+    advice: "Никому не отправляй код. Свяжись с Артёмом другим способом (позвони или спроси лично) и предупреди, что его аккаунт могли взломать. Если код уже отправлен, сразу смени пароль, заверши чужие сеансы и расскажи взрослому.",
+    options: [
+      { type: "safe", text: "Код не отправлю. Позвоню Артёму и проверю, он ли это",
+        result: "Проверка по другому каналу сразу показывает, кто на самом деле пишет." },
+      { type: "danger", text: "Отправлю код: это же знакомый, ему нужна помощь",
+        result: "С этим кодом мошенник может войти в твой аккаунт и писать уже твоим друзьям." },
+      { type: "risky", text: "Спрошу в этом же чате: «Это точно ты?» и решу по ответу",
+        result: "Если аккаунт взломан, мошенник просто ответит «да». Проверять нужно другим способом." }
+    ]
+  },
+  {
+    avatar: "🎁",
+    name: "МегаПриз | Розыгрыши",
+    status: "Сообщение в соцсети",
+    messages: [
+      "Поздравляем! 🥳 Ты выиграл(а) новый смартфон!",
+      "Чтобы мы его отправили, оплати доставку: всего 990. Переведи на карту менеджера.",
+      "Если не оплатишь за 1 час, приз уйдёт другому участнику."
+    ],
+    scheme: "Фейковый розыгрыш / предоплата",
+    sign: "Ты не участвовал(а) в розыгрыше, а за «бесплатный» приз просят деньги, да ещё переводом на личную карту и в спешке. Так же работает «лёгкий заработок» со вступительным взносом.",
+    advice: "Ничего не переводи и не сообщай данные карты. Заблокируй отправителя и пожалуйся. Если деньги уже отправлены, сразу скажи родителям: им нужно связаться с банком.",
+    options: [
+      { type: "risky", text: "Попрошу фото приза и отзывы победителей, а потом решу",
+        result: "Фото и отзывы легко подделать. Продолжая переписку, ты даёшь мошеннику шанс тебя уговорить." },
+      { type: "safe", text: "Ничего не переведу, пожалуюсь и заблокирую отправителя",
+        result: "Ты не потерял(а) деньги. Настоящий приз не требует перевода незнакомому человеку." },
+      { type: "danger", text: "Переведу 990: это мелочь по сравнению со смартфоном",
+        result: "Деньги уйдут мошеннику, приза не будет, а потом могут попросить ещё «комиссию»." }
+    ]
+  },
+  {
+    avatar: "🚨",
+    name: "Служба безопасности банка",
+    status: "Входящий звонок с неизвестного номера",
+    messages: [
+      "📞 «Срочно! С вашей карты прямо сейчас пытаются списать все деньги!»",
+      "«Назовите номер карты, срок действия и три цифры с оборота, чтобы мы её защитили.»",
+      "«Не кладите трубку и никому не говорите, у вас 2 минуты!»"
+    ],
+    scheme: "Давление и спешка (поддельная служба безопасности)",
+    sign: "Пугают, торопят, запрещают кому-либо говорить и просят секретные данные карты. Настоящему банку не нужны твои коды и три цифры с оборота.",
+    advice: "Положи трубку. Расскажи взрослому и вместе позвоните в банк по номеру, указанному на карте или в официальном приложении. То же правило действует для «тревожных» писем со ссылками.",
+    options: [
+      { type: "danger", text: "Быстро назову данные, чтобы деньги не украли",
+        result: "Именно этими данными мошенники и могут воспользоваться, чтобы списать деньги." },
+      { type: "risky", text: "Попрошу звонящего доказать, что он из банка",
+        result: "Мошенники заранее готовят убедительные ответы и могут знать твоё имя. Чем дольше разговор, тем сильнее давление." },
+      { type: "safe", text: "Положу трубку, скажу взрослому и позвоним в банк по номеру с карты",
+        result: "Ты прервал(а) давление и проверяешь информацию там, где мошенник ничего не контролирует." }
+    ]
+  }
+];
+
+/* =========================================================
+   3. ЗВАНИЯ (проверяются сверху вниз)
+   min — минимальный процент для получения звания
+   ========================================================= */
+const RANKS = [
+  { min: 90, icon: "🏆", title: "Киберстраж",        text: "Превосходно! Ты уверенно распознаёшь уловки. Поделись знаниями с друзьями и семьёй." },
+  { min: 70, icon: "🥈", title: "Внимательный защитник", text: "Хороший результат! Ещё немного осторожности, и будет идеально." },
+  { min: 40, icon: "🔎", title: "Начинающий детектив",   text: "Часть ловушек ты замечаешь. Повтори правила и попробуй ещё раз." },
+  { min: 0,  icon: "🌱", title: "Новичок киберзащиты",   text: "Хорошо, что это тренировка! Прочитай правила и пройди заново." }
+];
+
+/* =========================================================
+   4. ЛОГИКА ИГРЫ (обычно менять не нужно)
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+
+let current = 0;              // номер текущего сценария (с нуля)
+let cyberIndex = START_INDEX; // текущий индекс защиты
+
+// Создаёт HTML-элемент с классом и текстом
+function createElement(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+
+// Показывает один экран и прячет остальные
+function showScreen(id) {
+  ["startScreen", "gameScreen", "finalScreen"].forEach((name) => {
+    $(name).classList.toggle("hidden", name !== id);
+  });
+  $("topbar").classList.toggle("hidden", id === "startScreen");
+  $(id).scrollTop = 0;
+}
+
+// Обновляет прогресс-бар
+function updateIndex() {
+  const value = Math.round(cyberIndex);
+  $("indexValue").textContent = value + "%";
+  $("progressFill").style.width = value + "%";
+  $("progressFill").style.backgroundColor =
+    value >= 70 ? "#16a34a" : value >= 40 ? "#eab308" : "#dc2626";
+  $("progress").setAttribute("aria-valuenow", value);
+}
+
+// Перемешивает варианты, чтобы правильный не стоял на одном месте
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startGame() {
+  current = 0;
+  cyberIndex = START_INDEX;
+  updateIndex();
+  showScenario();
+}
+
+function showScenario() {
+  const s = SCENARIOS[current];
+  showScreen("gameScreen");
+
+  $("scenarioNumber").textContent = `Сценарий ${current + 1} из ${SCENARIOS.length}`;
+  $("avatar").textContent = s.avatar;
+  $("senderName").textContent = s.name;
+  $("senderStatus").textContent = s.status;
+
+  $("chat").replaceChildren();
+  s.messages.forEach((message, i) => {
+    const bubble = createElement("div", "bubble", message);
+    bubble.style.animationDelay = i * 0.25 + "s"; // сообщения появляются по очереди
+    $("chat").appendChild(bubble);
+  });
+
+  $("options").replaceChildren();
+  shuffle(s.options).forEach((option) => {
+    const button = createElement("button", "btn-option", option.text);
+    button.dataset.type = option.type;
+    button.addEventListener("click", () => chooseOption(option, button));
+    $("options").appendChild(button);
+  });
+
+  $("feedback").replaceChildren();
+  $("nextButton").classList.add("hidden");
+}
+
+function chooseOption(option, clicked) {
+  const s = SCENARIOS[current];
+
+  // Блокируем кнопки и подсвечиваем выбранный и безопасный ответы
+  $("options").querySelectorAll("button").forEach((button) => {
+    button.disabled = true;
+    if (button.dataset.type === "safe") button.classList.add("safe");
+  });
+  clicked.classList.add("chosen", option.type);
+
+  // Меняем индекс, не выходя за пределы 0–100
+  cyberIndex = Math.min(100, Math.max(0, cyberIndex + POINTS[option.type]));
+  updateIndex();
+
+  // Собираем разбор ответа
+  const box = createElement("div", "feedback " + option.type);
+  box.append(
+    createElement("h2", "", VERDICTS[option.type]),
+    createElement("p", "", option.result),
+    createElement("span", "tag", "Схема: " + s.scheme),
+    createElement("h3", "", "🔍 Что выдало мошенника"),
+    createElement("p", "", s.sign),
+    createElement("h3", "", "👍 Как поступить правильно"),
+    createElement("p", "", s.advice)
+  );
+  $("feedback").appendChild(box);
+
+  const isLast = current === SCENARIOS.length - 1;
+  $("nextButton").textContent = isLast ? "Узнать результат 🏁" : "Следующий сценарий →";
+  $("nextButton").classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function nextStep() {
+  current++;
+  if (current < SCENARIOS.length) showScenario();
+  else showFinal();
+}
+
+function showFinal() {
+  const value = Math.round(cyberIndex);
+  const rank = RANKS.find((r) => value >= r.min);
+
+  showScreen("finalScreen");
+  $("scenarioNumber").textContent = "Игра пройдена";
+  $("rankIcon").textContent = rank.icon;
+  $("finalScore").textContent = value + "%";
+  $("rankTitle").textContent = "Звание: " + rank.title;
+  $("rankText").textContent = rank.text;
+}
+
+// Подключаем кнопки
+$("startButton").addEventListener("click", startGame);
+$("nextButton").addEventListener("click", nextStep);
+$("restartButton").addEventListener("click", startGame);
+</script>
+</body>
+</html>
