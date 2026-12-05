@@ -1,503 +1,1255 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anti-Scam Teen — тренажёр цифровой безопасности</title>
-<style>
-  /* ===== ЦВЕТА: меняйте здесь, чтобы перекрасить весь сайт ===== */
-  :root {
-    --bg: #e8edf7;
-    --card: #ffffff;
-    --chat: #f1f4fa;
-    --text: #1d2433;
-    --muted: #5f6b80;
-    --accent: #4f46e5;
-    --good: #15803d;
-    --good-bg: #e7f7ec;
-    --warn: #a16207;
-    --warn-bg: #fef6dc;
-    --bad: #b91c1c;
-    --bad-bg: #fdeaea;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anti-Scam Teen — тренажёр цифровой безопасности</title>
+    <style>
+      /* ===== ЦВЕТА: меняйте здесь, чтобы перекрасить весь сайт ===== */
+      :root {
+        --bg: #e8edf7;
+        --card: #ffffff;
+        --chat: #f1f4fa;
+        --text: #1d2433;
+        --muted: #5f6b80;
+        --accent: #4f46e5;
+        --good: #15803d;
+        --good-bg: #e7f7ec;
+        --warn: #a16207;
+        --warn-bg: #fef6dc;
+        --bad: #b91c1c;
+        --bad-bg: #fdeaea;
+      }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
 
-  /* Окно «мессенджера» */
-  .app {
-    width: 100%;
-    max-width: 620px;
-    height: min(860px, calc(100vh - 40px));
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(30, 41, 90, .18);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+      /* Окно «мессенджера» */
+      .app {
+        width: 100%;
+        max-width: 620px;
+        height: min(860px, calc(100vh - 40px));
+        background: var(--card);
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(30, 41, 90, 0.18);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
 
-  .hidden { display: none !important; }
+      .hidden {
+        display: none !important;
+      }
 
-  /* Верхняя панель */
-  .topbar { padding: 14px 20px; border-bottom: 1px solid #e3e7f0; }
-  .topbar-row {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-  #scenarioNumber { color: var(--muted); }
-  .progress { height: 12px; background: #e3e7f0; border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 99px; transition: width .6s, background-color .6s; }
+      /* Верхняя панель */
+      .topbar {
+        padding: 14px 20px;
+        border-bottom: 1px solid #e3e7f0;
+      }
+      .topbar-row {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      #scenarioNumber {
+        color: var(--muted);
+      }
+      .progress {
+        height: 12px;
+        background: #e3e7f0;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition:
+          width 0.6s,
+          background-color 0.6s;
+      }
 
-  /* Экраны */
-  .screen { flex: 1; overflow-y: auto; padding: 22px; }
-  .center { text-align: center; display: flex; flex-direction: column; }
-  .center > :first-child { margin-top: auto; }
-  .center > :last-child { margin-bottom: auto; }
-  .logo { font-size: 64px; }
-  h1 { font-size: 30px; margin: 8px 0 12px; }
-  h2 { font-size: 22px; margin-bottom: 8px; }
-  h3 { font-size: 16px; margin: 12px 0 4px; }
-  .lead { color: var(--muted); margin-bottom: 16px; }
+      /* Экраны */
+      .screen {
+        flex: 1;
+        overflow-y: auto;
+        padding: 22px;
+      }
+      .center {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+      }
+      .center > :first-child {
+        margin-top: auto;
+      }
+      .center > :last-child {
+        margin-bottom: auto;
+      }
+      .logo {
+        font-size: 64px;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 8px 0 12px;
+      }
+      h2 {
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 12px 0 4px;
+      }
+      .lead {
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
 
-  .note {
-    background: var(--good-bg);
-    color: var(--good);
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 15px;
-  }
+      .note {
+        background: var(--good-bg);
+        color: var(--good);
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-size: 15px;
+      }
 
-  /* Кнопки */
-  button { font: inherit; cursor: pointer; }
-  button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+      /* Кнопки */
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #f59e0b;
+        outline-offset: 2px;
+      }
 
-  .btn-main {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: 14px 24px;
-    font-weight: 700;
-    width: 100%;
-    flex-shrink: 0;
-  }
-  .btn-main:hover { filter: brightness(1.1); }
+      .btn-main {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 14px 24px;
+        font-weight: 700;
+        width: 100%;
+        flex-shrink: 0;
+      }
+      .btn-main:hover {
+        filter: brightness(1.1);
+      }
 
-  .btn-option {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: #fff;
-    border: 2px solid #d9def0;
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-top: 10px;
-    color: var(--text);
-  }
-  .btn-option:hover:not(:disabled) { border-color: var(--accent); background: #f5f4ff; }
-  .btn-option:disabled { cursor: default; opacity: .55; }
-  .btn-option.chosen { opacity: 1; font-weight: 600; }
-  .btn-option.safe   { border-color: var(--good); background: var(--good-bg); opacity: 1; }
-  .btn-option.risky.chosen  { border-color: var(--warn); background: var(--warn-bg); }
-  .btn-option.danger.chosen { border-color: var(--bad);  background: var(--bad-bg); }
+      .btn-option {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: #fff;
+        border: 2px solid #d9def0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-top: 10px;
+        color: var(--text);
+      }
+      .btn-option:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #f5f4ff;
+      }
+      .btn-option:disabled {
+        cursor: default;
+        opacity: 0.55;
+      }
+      .btn-option.chosen {
+        opacity: 1;
+        font-weight: 600;
+      }
+      .btn-option.safe {
+        border-color: var(--good);
+        background: var(--good-bg);
+        opacity: 1;
+      }
+      .btn-option.risky.chosen {
+        border-color: var(--warn);
+        background: var(--warn-bg);
+      }
+      .btn-option.danger.chosen {
+        border-color: var(--bad);
+        background: var(--bad-bg);
+      }
 
-  /* Чат */
-  .sender { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .avatar {
-    width: 48px; height: 48px;
-    border-radius: 50%;
-    background: #e0e7ff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px;
-    flex-shrink: 0;
-  }
-  .sender-name { font-weight: 700; }
-  .sender-status { font-size: 13px; color: var(--muted); }
+      /* Чат */
+      .sender {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #e0e7ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .sender-name {
+        font-weight: 700;
+      }
+      .sender-status {
+        font-size: 13px;
+        color: var(--muted);
+      }
 
-  .chat { background: var(--chat); border-radius: 18px; padding: 14px; }
-  .bubble {
-    background: #fff;
-    border-radius: 4px 18px 18px 18px;
-    padding: 10px 14px;
-    margin-bottom: 8px;
-    width: fit-content;
-    max-width: 92%;
-    box-shadow: 0 1px 2px rgba(0,0,0,.08);
-    overflow-wrap: anywhere;
-    animation: appear .35s ease both;
-  }
-  .question { font-weight: 700; margin-top: 16px; }
+      .chat {
+        background: var(--chat);
+        border-radius: 18px;
+        padding: 14px;
+      }
+      .bubble {
+        background: #fff;
+        border-radius: 4px 18px 18px 18px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        width: fit-content;
+        max-width: 92%;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        overflow-wrap: anywhere;
+        animation: appear 0.35s ease both;
+      }
+      .question {
+        font-weight: 700;
+        margin-top: 16px;
+      }
 
-  /* Разбор ответа */
-  .feedback { border-radius: 16px; padding: 16px; margin: 18px 0 14px; animation: appear .35s ease both; }
-  .feedback.safe   { background: var(--good-bg); }
-  .feedback.risky  { background: var(--warn-bg); }
-  .feedback.danger { background: var(--bad-bg); }
-  .tag {
-    display: inline-block;
-    background: #fff;
-    border-radius: 99px;
-    padding: 3px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 6px;
-  }
+      /* Разбор ответа */
+      .feedback {
+        border-radius: 16px;
+        padding: 16px;
+        margin: 18px 0 14px;
+        animation: appear 0.35s ease both;
+      }
+      .feedback.safe {
+        background: var(--good-bg);
+      }
+      .feedback.risky {
+        background: var(--warn-bg);
+      }
+      .feedback.danger {
+        background: var(--bad-bg);
+      }
+      .tag {
+        display: inline-block;
+        background: #fff;
+        border-radius: 99px;
+        padding: 3px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 6px;
+      }
 
-  /* Финал */
-  .score { font-size: 56px; font-weight: 800; color: var(--accent); }
-  .rank { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-  .rules { text-align: left; background: var(--chat); border-radius: 16px; padding: 16px 16px 16px 36px; margin: 16px 0; }
-  .rules li { margin-bottom: 8px; }
+      /* Финал */
+      .score {
+        font-size: 56px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .rank {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .rules {
+        text-align: left;
+        background: var(--chat);
+        border-radius: 16px;
+        padding: 16px 16px 16px 36px;
+        margin: 16px 0;
+      }
+      .rules li {
+        margin-bottom: 8px;
+      }
 
-  @keyframes appear {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: none; }
-  }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
 
-  /* Телефоны: окно на весь экран */
-  @media (max-width: 600px) {
-    body { padding: 0; }
-    .app { height: 100vh; height: 100dvh; border-radius: 0; }
-    .screen { padding: 16px; }
-    h1 { font-size: 26px; }
-  }
+      /* Телефоны: окно на весь экран */
+      @media (max-width: 600px) {
+        body {
+          padding: 0;
+        }
+        .app {
+          height: 100vh;
+          height: 100dvh;
+          border-radius: 0;
+        }
+        .screen {
+          padding: 16px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+      }
 
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-  }
-</style>
-</head>
-<body>
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .check {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      .check input {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        appearance: none;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+      }
+      .check input:checked {
+        background: var(--accent);
+        box-shadow: inset 0 0 0 4px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <!-- Верхняя панель: индекс защиты и номер сценария -->
+      <header class="topbar hidden" id="topbar">
+        <div class="topbar-row">
+          <span>🛡️ Индекс киберзащиты: <span id="indexValue">50%</span></span>
+          <span id="scenarioNumber"></span>
+        </div>
+        <div
+          class="progress"
+          id="progress"
+          role="progressbar"
+          aria-label="Индекс киберзащиты"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </header>
 
-<main class="app">
+      <!-- СТАРТОВЫЙ ЭКРАН: тексты меняйте прямо здесь -->
+      <section class="screen center" id="startScreen">
+        <div class="logo">🛡️</div>
+        <h1>Anti-Scam Teen</h1>
+        <p class="lead">
+          Мошенники пишут в чатах, играх и соцсетях. Здесь можно потренироваться
+          распознавать их уловки без риска. Тебя ждут ситуации: выбери, как
+          поступить, и узнай, почему это безопасно или опасно.
+        </p>
+        <p class="note">
+          🔒 Настоящие пароли, коды и личные данные <b>не нужны</b>.
+        </p>
+        <button class="btn-main" id="startButton">Начать игру</button>
+        <button
+          class="btn-main"
+          id="helpButton"
+          style="margin-top: 10px; background: #b91c1c"
+        >
+          🆘 Это уже произошло
+        </button>
+      </section>
+      <!-- ЭКРАН ПОМОЩИ: тексты меняйте здесь -->
+      <section class="screen hidden" id="helpScreen">
+        <h2>Что с тобой произошло?</h2>
+        <p class="lead">Нажми на свою ситуацию.</p>
 
-  <!-- Верхняя панель: индекс защиты и номер сценария -->
-  <header class="topbar hidden" id="topbar">
-    <div class="topbar-row">
-      <span>🛡️ Индекс киберзащиты: <span id="indexValue">50%</span></span>
-      <span id="scenarioNumber"></span>
-    </div>
-    <div class="progress" id="progress" role="progressbar" aria-label="Индекс киберзащиты" aria-valuemin="0" aria-valuemax="100">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </header>
+        <details class="note">
+          <summary><b>🔗 Я перешёл(ла) по подозрительной ссылке</b></summary>
+          <ol style="padding-left: 20px">
+            <li>Закрой страницу и ничего на ней не вводи.</li>
+            <li>
+              Если уже ввёл(а) пароль, сразу смени его через официальное
+              приложение или сайт.
+            </li>
+            <li>Если ввёл(а) данные карты, заблокируй её через банк.</li>
+            <li>Если что-то скачалось, не открывай файл и удали его.</li>
+            <li>Расскажи взрослому.</li>
+          </ol>
+        </details>
 
-  <!-- СТАРТОВЫЙ ЭКРАН: тексты меняйте прямо здесь -->
-  <section class="screen center" id="startScreen">
-    <div class="logo">🛡️</div>
-    <h1>Anti-Scam Teen</h1>
-    <p class="lead">Мошенники пишут в чатах, играх и соцсетях. Здесь можно потренироваться распознавать их уловки без всякого риска. Тебя ждут 4 ситуации: выбери, как поступить, и узнай, почему это безопасно или опасно.</p>
-    <p class="note">🔒 Настоящие пароли, коды и личные данные <b>не нужны</b>. Все персонажи и ссылки выдуманы.</p>
-    <button class="btn-main" id="startButton">Начать игру</button>
-  </section>
+        <details class="note">
+          <summary><b>💬 Я отправил(а) кому-то SMS-код</b></summary>
+          <ol style="padding-left: 20px">
+            <li>Сразу попробуй войти в аккаунт или восстановить доступ.</li>
+            <li>Смени пароль и включи двухфакторную защиту.</li>
+            <li>Заверши неизвестные сеансы.</li>
+            <li>
+              Если код был от банка или eGov, срочно свяжись с банком или
+              службой поддержки.
+            </li>
+            <li>Предупреди друзей и расскажи взрослому.</li>
+          </ol>
+        </details>
 
-  <!-- ЭКРАН СИТУАЦИИ: заполняется из массива SCENARIOS -->
-  <section class="screen hidden" id="gameScreen">
-    <div class="sender">
-      <div class="avatar" id="avatar" aria-hidden="true"></div>
-      <div>
-        <div class="sender-name" id="senderName"></div>
-        <div class="sender-status" id="senderStatus"></div>
-      </div>
-    </div>
-    <div class="chat" id="chat"></div>
-    <p class="question">Что ты сделаешь?</p>
-    <div id="options"></div>
-    <div id="feedback" aria-live="polite"></div>
-    <button class="btn-main hidden" id="nextButton"></button>
-  </section>
+        <details class="note">
+          <summary><b>💸 Я перевёл(а) деньги мошеннику</b></summary>
+          <ol style="padding-left: 20px">
+            <li>Сразу расскажи родителям и позвоните в банк.</li>
+            <li>Сохраните чек, номер получателя и переписку.</li>
+            <li>Обратитесь в полицию: 102.</li>
+            <li>Не переводи больше, даже если обещают всё вернуть.</li>
+          </ol>
+        </details>
 
-  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
-  <section class="screen center hidden" id="finalScreen">
-    <div class="logo" id="rankIcon"></div>
-    <p class="lead">Твой итоговый индекс киберзащиты</p>
-    <div class="score" id="finalScore"></div>
-    <div class="rank" id="rankTitle"></div>
-    <p id="rankText"></p>
-    <ol class="rules">
-      <li><b>Никому не сообщай коды из SMS и пароли.</b> Ни другу, ни «поддержке», ни «банку».</li>
-      <li><b>Не спеши.</b> Если торопят или пугают, остановись и проверь всё сам через официальное приложение, сайт или номер.</li>
-      <li><b>Не плати и не входи в аккаунт по чужим ссылкам.</b> Если сомневаешься, покажи сообщение взрослому, которому доверяешь.</li>
-    </ol>
-    <button class="btn-main" id="restartButton">Пройти заново</button>
-  </section>
+        <details class="note">
+          <summary><b>📲 Я скачал(а) подозрительный APK-файл</b></summary>
+          <ol style="padding-left: 20px">
+            <li>
+              Не открывай файл. Если приложение уже установлено, отключи
+              интернет.
+            </li>
+            <li>Не заходи в банк и другие аккаунты с этого телефона.</li>
+            <li>
+              Вместе со взрослым удали приложение и проверь телефон антивирусом.
+            </li>
+            <li>С другого устройства смени пароли.</li>
+            <li>
+              Позвоните в банк. Если приложение не удаляется, обратитесь к
+              специалисту.
+            </li>
+          </ol>
+        </details>
 
-</main>
+        <details class="note">
+          <summary><b>⚠️ Мне угрожают или шантажируют</b></summary>
+          <ol style="padding-left: 20px">
+            <li>Ты не виноват(а). Не плати и ничего больше не отправляй.</li>
+            <li>Сохрани доказательства: скриншоты, имя профиля, ссылки.</li>
+            <li>Заблокируй и пожалуйся на аккаунт.</li>
+            <li>Расскажи взрослому, которому доверяешь.</li>
+            <li>Полиция: 102. Помощь детям и семьям: 111.</li>
+          </ol>
+        </details>
 
-<script>
-/* =========================================================
+        <button class="btn-main" id="backButton">← Назад</button>
+      </section>
+      <!-- ЭКРАН СИТУАЦИИ: заполняется из массива SCENARIOS -->
+      <section class="screen hidden" id="gameScreen">
+        <div class="sender">
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+          <div>
+            <div class="sender-name" id="senderName"></div>
+            <div class="sender-status" id="senderStatus"></div>
+          </div>
+        </div>
+        <div class="chat" id="chat"></div>
+        <p class="question">Что ты сделаешь?</p>
+        <div id="options"></div>
+        <div id="feedback" aria-live="polite"></div>
+        <button class="btn-main hidden" id="nextButton"></button>
+      </section>
+      <!-- БИБЛИОТЕКА: тексты и ссылки (data-url) меняйте здесь -->
+      <section class="screen hidden" id="libraryScreen">
+        <h2>📚 Библиотека схем</h2>
+        <p class="lead">
+          Нажми на тему. Кнопка «Читать источник» откроет другой сайт.
+        </p>
+
+        <details class="note">
+          <summary><b>🎣 Фишинг</b></summary>
+          <p><b>Что это:</b> поддельные страницы и ссылки для кражи данных.</p>
+          <p>
+            <b>Признаки:</b> странный адрес сайта, обещание приза, просьба
+            ввести данные.
+          </p>
+          <p><b>Пример:</b> «Получи приз! Войди в аккаунт по ссылке»</p>
+          <p><b>Последствия:</b> кража аккаунта или денег.</p>
+          <p>
+            <b>Защита:</b> проверяй адрес и не вводи данные по чужим ссылкам.
+          </p>
+          <button
+            class="btn-option source"
+            data-url="https://24.kz/ru/news/social/807064-ne-perekhodite-po-etim-ssylkam-kazakhstantsev-predupredili-ob-opasnosti"
+          >
+            🔗 Читать источник (24.kz)
+          </button>
+        </details>
+
+        <details class="note">
+          <summary><b>🎭 Дипфейки</b></summary>
+          <p><b>Что это:</b> поддельные фото, видео и голос.</p>
+          <p>
+            <b>Признаки:</b> роботизированная речь, странная мимика, срочность и
+            секретность.
+          </p>
+          <p>
+            <b>Пример:</b> «Это мама, срочно переведи деньги, не перезванивай»
+          </p>
+          <p><b>Последствия:</b> потеря денег и данных.</p>
+          <p>
+            <b>Защита:</b> прерви разговор и перезвони по известному номеру.
+          </p>
+          <button
+            class="btn-option source"
+            data-url="https://profit.kz/news/73265/Poddelaut-golos-i-lico-kazahstancev-predupredili-o-novoj-opasnosti/"
+          >
+            🔗 Читать источник (Profit.kz)
+          </button>
+        </details>
+
+        <details class="note">
+          <summary><b>🧠 Социальная инженерия</b></summary>
+          <p><b>Что это:</b> манипуляции страхом, доверием и срочностью.</p>
+          <p>
+            <b>Признаки:</b> тебя пугают, торопят или обещают быстрый заработок.
+          </p>
+          <p><b>Пример:</b> «Ваш аккаунт взломан! Назовите код прямо сейчас»</p>
+          <p><b>Последствия:</b> человек сам отдаёт деньги, коды или данные.</p>
+          <p>
+            <b>Защита:</b> остановись и проверь информацию по официальному
+            каналу.
+          </p>
+          <button
+            class="btn-option source"
+            data-url="https://www.gov.kz/memleket/entities/ardfm/press/news/details/1255411?lang=ru"
+          >
+            🔗 Читать источник (gov.kz)
+          </button>
+        </details>
+
+        <details class="note">
+          <summary><b>📲 Вредоносные приложения</b></summary>
+          <p><b>Что это:</b> программы, которые могут похищать данные.</p>
+          <p>
+            <b>Признаки:</b> файл из чата под видом фото или документа просит
+            установку.
+          </p>
+          <p><b>Пример:</b> «Смотри, это ты на фото? Открой файл»</p>
+          <p><b>Последствия:</b> кража денег и данных, блокировка телефона.</p>
+          <p>
+            <b>Защита:</b> устанавливай приложения только из официальных
+            магазинов.
+          </p>
+          <button
+            class="btn-option source"
+            data-url="https://www.gov.kz/memleket/entities/qriim/press/news/details/1165888?lang=ru"
+          >
+            🔗 Читать источник (МВД, gov.kz)
+          </button>
+        </details>
+
+        <button class="btn-main" id="libraryBack">← К результату</button>
+      </section>
+      <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+      <section class="screen center hidden" id="finalScreen">
+        <button class="btn-main" id="libraryButton" style="margin-bottom: 16px">
+          📚 Библиотека схем
+        </button>
+        <div class="logo" id="rankIcon"></div>
+        <p class="lead">Твой итоговый результат киберзащиты</p>
+        <div class="score" id="finalScore"></div>
+        <div class="rank" id="rankTitle"></div>
+        <p id="rankText"></p>
+        <ol class="rules">
+          <li>
+            <b>Никому не сообщай коды из SMS и пароли.</b> Ни другу, ни
+            «поддержке», ни «банку».
+          </li>
+          <li>
+            <b>Не спеши.</b> Если торопят или пугают, остановись и проверь всё
+            сам через официальное приложение, сайт или номер.
+          </li>
+          <li>
+            <b>Не плати и не входи в аккаунт по чужим ссылкам.</b> Если
+            сомневаешься, покажи сообщение взрослому, которому доверяешь.
+          </li>
+        </ol>
+        <!-- ПАМЯТКА: контакты и случаи (тексты меняйте здесь) -->
+        <div style="text-align: left; margin-bottom: 16px; flex-shrink: 0">
+          <details class="note">
+            <summary><b>🆘 Если шантажируют или угрожают</b></summary>
+            <p>
+              Ты не виноват(а). Не плати и не отправляй новые фото или данные.
+              Сохрани скриншоты, заблокируй шантажиста и расскажи взрослому,
+              которому доверяешь.
+            </p>
+            <p>
+              👮 Полиция: <b>102</b><br />
+              💬 Контакт-центр по вопросам семьи и детей:
+              <b>111</b> (круглосуточно)<br />
+              💬 Линия доверия для детей и молодёжи: <b>150</b>
+            </p>
+          </details>
+
+          <details class="note">
+            <summary><b>🏦 Банки: если карта в опасности</b></summary>
+            <p>
+              Kaspi Bank: <b>9999</b><br />
+              Halyk Bank: <b>9595</b><br />
+              ForteBank: <b>7575</b><br />
+              Банк ЦентрКредит: <b>505</b><br />
+              Freedom Bank: <b>595</b><br />
+              Home Credit Bank: <b>7979</b><br />
+              Консультации Нацбанка: <b>1477</b>
+            </p>
+          </details>
+
+          <details class="note">
+            <summary><b>📰 Случаи из Казахстана</b></summary>
+            <p>
+              <b>Шымкент, игра Free Fire.</b> Незнакомец пообещал подростку
+              бонусы и выигрыш и получил данные карты и SMS-код. Со счёта
+              родственника ушло 380 000 ₸.
+            </p>
+            <p>
+              <b>Астана, 2025 год.</b> В мошенническую схему с чужими
+              банковскими картами вовлекли людей, среди которых были
+              несовершеннолетние. Ущерб превысил 5,5 млн ₸, дело передали в суд.
+            </p>
+          </details>
+        </div>
+        <!-- ЧЕК-ЛИСТ: data-tip — рекомендация, если пункт не отмечен -->
+        <div
+          id="checklist"
+          style="
+            text-align: left;
+            background: var(--chat);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+          "
+        >
+          <h2>Моя цифровая безопасность</h2>
+          <p>
+            <b>Мой уровень защиты: <span id="checkCount">0/6</span></b>
+          </p>
+
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Придумай разные длинные пароли для важных аккаунтов."
+            />
+            У меня разные пароли для важных аккаунтов</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Включи двухфакторную защиту в настройках безопасности."
+            />
+            На важных аккаунтах включена двухфакторная аутентификация</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Никому не сообщай коды и пароли, даже друзьям и «поддержке»."
+            />
+            Я никому не отправляю SMS-коды и пароли</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Закрой профиль и убери телефон, адрес и школу."
+            />
+            Мои профили не раскрывают лишнюю личную информацию</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Перед вводом данных проверяй адрес сайта по буквам."
+            />
+            Я проверяю ссылки перед вводом данных</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              data-tip="Проверь, что к аккаунту привязаны твои актуальные номер и почта."
+            />
+            Я знаю, как восстановить доступ к своему аккаунту</label
+          >
+
+          <button class="btn-main" id="tipsButton" style="margin-top: 12px">
+            Показать рекомендации
+          </button>
+          <div id="tips" aria-live="polite" style="margin-top: 12px"></div>
+          <p style="font-size: 13px; color: var(--muted)">
+            Это самопроверка привычек, а не техническая проверка устройства или
+            аккаунтов.
+          </p>
+        </div>
+        <button class="btn-main" id="restartButton">Пройти заново</button>
+      </section>
+    </main>
+
+    <script>
+      /* =========================================================
    1. НАСТРОЙКИ
    ========================================================= */
-const START_INDEX = 50;   // с какого процента начинается игра
+      const START_INDEX = 50; // с какого процента начинается игра
 
-// Сколько процентов даёт каждый тип ответа.
-// Если меняете число сценариев, измените и эти значения.
-const POINTS = { safe: 12.5, risky: 0, danger: -12.5 };
+      // Сколько процентов даёт каждый тип ответа.
+      // Если меняете число сценариев, измените и эти значения.
+      const POINTS = { safe: 6.25, risky: 0, danger: -6.25 };
 
-// Заголовки разбора ответа
-const VERDICTS = {
-  safe:   "✅ Безопасно! Отличное решение",
-  risky:  "⚠️ Рискованно: можно надёжнее",
-  danger: "⛔ Опасно! Так мошенник получит своё"
-};
+      // Заголовки разбора ответа
+      const VERDICTS = {
+        safe: "✅ Безопасно! Отличное решение",
+        risky: "⚠️ Рискованно: можно надёжнее",
+        danger: "⛔ Опасно! Так мошенник получит своё",
+      };
 
-/* =========================================================
+      /* =========================================================
    2. СЦЕНАРИИ: здесь меняются все тексты ситуаций.
    messages — сообщения собеседника (каждое в своём «пузыре»).
    type у варианта: "safe", "risky" или "danger".
    Не удаляйте кавычки и запятые!
    ========================================================= */
-const SCENARIOS = [
-  {
-    avatar: "🎮",
-    name: "FreeSkins_Bot",
-    status: "Незнакомый аккаунт в игровом чате",
-    messages: [
-      "Привет! 🎉 Раздаём 5000 кристаллов и легендарный скин ВСЕМ игрокам!",
-      "Войди в свой игровой аккаунт тут: pixelarena-gift.example/login",
-      "Осталось всего 20 подарков!"
-    ],
-    scheme: "Фишинг",
-    sign: "Слишком щедрый подарок, незнакомый отправитель, посторонний адрес сайта и просьба ввести пароль. «Осталось 20 подарков» подгоняет тебя.",
-    advice: "Не открывай ссылку, пожалуйся на аккаунт и заблокируй его. Акции проверяй только внутри самой игры или на её официальном сайте.",
-    options: [
-      { type: "danger", text: "Перейду по ссылке и войду в аккаунт, пока подарки не кончились",
-        result: "Это поддельная страница входа. Введённые логин и пароль попадут к мошеннику, и он может забрать аккаунт." },
-      { type: "risky", text: "Открою ссылку, только чтобы посмотреть, но пароль вводить не буду",
-        result: "Пароль ты не отдаёшь, но подозрительный сайт может выманивать другие данные или предлагать вредные файлы. Лучше не открывать." },
-      { type: "safe", text: "Не буду переходить, пожалуюсь на аккаунт и заблокирую его",
-        result: "Ты сохранил(а) аккаунт и помог(ла) защитить других игроков." }
-    ]
-  },
-  {
-    avatar: "🧑",
-    name: "Артём (из параллельного класса)",
-    status: "Пишет в мессенджере",
-    messages: [
-      "Привет! Выручай 🙏 Я не могу зайти в свой аккаунт.",
-      "Я указал твой номер, чтобы получить код. Тебе сейчас придёт SMS.",
-      "Скинь цифры из неё, только быстро!"
-    ],
-    scheme: "Кража SMS-кода",
-    sign: "Просят прислать код из SMS. Код, пришедший на твой номер, обычно открывает доступ к твоему аккаунту. А знакомого могли взломать и писать от его имени.",
-    advice: "Никому не отправляй код. Свяжись с Артёмом другим способом (позвони или спроси лично) и предупреди, что его аккаунт могли взломать. Если код уже отправлен, сразу смени пароль, заверши чужие сеансы и расскажи взрослому.",
-    options: [
-      { type: "safe", text: "Код не отправлю. Позвоню Артёму и проверю, он ли это",
-        result: "Проверка по другому каналу сразу показывает, кто на самом деле пишет." },
-      { type: "danger", text: "Отправлю код: это же знакомый, ему нужна помощь",
-        result: "С этим кодом мошенник может войти в твой аккаунт и писать уже твоим друзьям." },
-      { type: "risky", text: "Спрошу в этом же чате: «Это точно ты?» и решу по ответу",
-        result: "Если аккаунт взломан, мошенник просто ответит «да». Проверять нужно другим способом." }
-    ]
-  },
-  {
-    avatar: "🎁",
-    name: "МегаПриз | Розыгрыши",
-    status: "Сообщение в соцсети",
-    messages: [
-      "Поздравляем! 🥳 Ты выиграл(а) новый смартфон!",
-      "Чтобы мы его отправили, оплати доставку: всего 990. Переведи на карту менеджера.",
-      "Если не оплатишь за 1 час, приз уйдёт другому участнику."
-    ],
-    scheme: "Фейковый розыгрыш / предоплата",
-    sign: "Ты не участвовал(а) в розыгрыше, а за «бесплатный» приз просят деньги, да ещё переводом на личную карту и в спешке. Так же работает «лёгкий заработок» со вступительным взносом.",
-    advice: "Ничего не переводи и не сообщай данные карты. Заблокируй отправителя и пожалуйся. Если деньги уже отправлены, сразу скажи родителям: им нужно связаться с банком.",
-    options: [
-      { type: "risky", text: "Попрошу фото приза и отзывы победителей, а потом решу",
-        result: "Фото и отзывы легко подделать. Продолжая переписку, ты даёшь мошеннику шанс тебя уговорить." },
-      { type: "safe", text: "Ничего не переведу, пожалуюсь и заблокирую отправителя",
-        result: "Ты не потерял(а) деньги. Настоящий приз не требует перевода незнакомому человеку." },
-      { type: "danger", text: "Переведу 990: это мелочь по сравнению со смартфоном",
-        result: "Деньги уйдут мошеннику, приза не будет, а потом могут попросить ещё «комиссию»." }
-    ]
-  },
-  {
-    avatar: "🚨",
-    name: "Служба безопасности банка",
-    status: "Входящий звонок с неизвестного номера",
-    messages: [
-      "📞 «Срочно! С вашей карты прямо сейчас пытаются списать все деньги!»",
-      "«Назовите номер карты, срок действия и три цифры с оборота, чтобы мы её защитили.»",
-      "«Не кладите трубку и никому не говорите, у вас 2 минуты!»"
-    ],
-    scheme: "Давление и спешка (поддельная служба безопасности)",
-    sign: "Пугают, торопят, запрещают кому-либо говорить и просят секретные данные карты. Настоящему банку не нужны твои коды и три цифры с оборота.",
-    advice: "Положи трубку. Расскажи взрослому и вместе позвоните в банк по номеру, указанному на карте или в официальном приложении. То же правило действует для «тревожных» писем со ссылками.",
-    options: [
-      { type: "danger", text: "Быстро назову данные, чтобы деньги не украли",
-        result: "Именно этими данными мошенники и могут воспользоваться, чтобы списать деньги." },
-      { type: "risky", text: "Попрошу звонящего доказать, что он из банка",
-        result: "Мошенники заранее готовят убедительные ответы и могут знать твоё имя. Чем дольше разговор, тем сильнее давление." },
-      { type: "safe", text: "Положу трубку, скажу взрослому и позвоним в банк по номеру с карты",
-        result: "Ты прервал(а) давление и проверяешь информацию там, где мошенник ничего не контролирует." }
-    ]
-  }
-];
+      const SCENARIOS = [
+        {
+          avatar: "🎮",
+          name: "Free_Bot",
+          status: "Незнакомый аккаунт в чате",
+          messages: [
+            "Привет! Раздаём подарки ВСЕМ игрокам!",
+            "Войди в свой аккаунт тут: pixelarena-gift.example/login",
+            "Осталось всего 20!",
+          ],
+          scheme: "Фишинг",
+          sign: "Слишком щедрый подарок, незнакомый отправитель, посторонний адрес сайта и просьба ввести пароль. «Осталось 20» подгоняет тебя.",
+          advice:
+            "Не открывай ссылку, пожалуйся на аккаунт и заблокируй его. Акции проверяй только внутри самой игры или на её официальном сайте.",
+          options: [
+            {
+              type: "danger",
+              text: "Перейду по ссылке и войду в аккаунт, пока подарки не кончились",
+              result:
+                "Это поддельная страница входа. Введённые логин и пароль попадут к мошеннику, и он может забрать аккаунт.",
+            },
+            {
+              type: "risky",
+              text: "Открою ссылку, только чтобы посмотреть, но пароль вводить не буду",
+              result:
+                "Пароль ты не отдаёшь, но подозрительный сайт может выманивать другие данные или предлагать вредные файлы. Лучше не открывать.",
+            },
+            {
+              type: "safe",
+              text: "Не буду переходить, пожалуюсь на аккаунт и заблокирую его",
+              result: "Ты сохранил(а) аккаунт и помог(ла) защитить других.",
+            },
+          ],
+        },
+        {
+          avatar: "🧑",
+          name: "Алихан (из параллельного класса)",
+          status: "Пишет в мессенджере",
+          messages: [
+            "Привет! Выручай, Я не могу зайти в свой аккаунт.",
+            "Я указал твой номер, чтобы получить код. Тебе сейчас придёт SMS.",
+            "Скинь цифры из неё, только быстро!",
+          ],
+          scheme: "Кража SMS-кода",
+          sign: "Просят прислать код из SMS. Код, пришедший на твой номер, обычно открывает доступ к твоему аккаунту. А знакомого могли взломать и писать от его имени.",
+          advice:
+            "Никому не отправляй код. Свяжись с Алиханом другим способом (позвони или спроси лично) и предупреди, что его аккаунт могли взломать. Если код уже отправлен, сразу смени пароль, заверши чужие сеансы и расскажи взрослому.",
+          options: [
+            {
+              type: "safe",
+              text: "Код не отправлю. Позвоню Алихану и проверю, он ли это",
+              result:
+                "Проверка по другому каналу сразу показывает, кто на самом деле пишет.",
+            },
+            {
+              type: "danger",
+              text: "Отправлю код: это же знакомый, ему нужна помощь",
+              result:
+                "С этим кодом мошенник может войти в твой аккаунт и писать уже твоим друзьям.",
+            },
+            {
+              type: "risky",
+              text: "Спрошу в этом же чате: «Это точно ты?» и решу по ответу",
+              result:
+                "Если аккаунт взломан, мошенник просто ответит «да». Проверять нужно другим способом.",
+            },
+          ],
+        },
+        {
+          avatar: "🎁",
+          name: "Розыгрыши",
+          status: "Сообщение в соцсети",
+          messages: [
+            "Поздравляем! Ты выиграл(а) новый смартфон!",
+            "Чтобы мы его отправили, оплати доставку: всего 990 тенге. Переведи на каспи.",
+            "Если не оплатишь за 1 час, приз уйдёт другому участнику.",
+          ],
+          scheme: "Фейковый розыгрыш / предоплата",
+          sign: "Ты не участвовал(а) в розыгрыше, а за бесплатный приз просят деньги, да ещё переводом на личную карту и в спешке. Так же работает «лёгкий заработок» со вступительным взносом.",
+          advice:
+            "Ничего не переводи и не сообщай данные карты. Заблокируй отправителя и пожалуйся. Если деньги уже отправлены, сразу скажи родителям: им нужно связаться с банком.",
+          options: [
+            {
+              type: "risky",
+              text: "Попрошу фото приза и отзывы победителей, а потом решу",
+              result:
+                "Фото и отзывы легко подделать. Продолжая переписку, ты даёшь мошеннику шанс тебя уговорить.",
+            },
+            {
+              type: "safe",
+              text: "Ничего не переведу, пожалуюсь и заблокирую отправителя",
+              result:
+                "Ты не потерял(а) деньги. Настоящий приз не требует перевода незнакомому человеку.",
+            },
+            {
+              type: "danger",
+              text: "Переведу 990: это мелочь по сравнению со смартфоном",
+              result:
+                "Деньги уйдут мошеннику, приза не будет, а потом могут попросить ещё «комиссию».",
+            },
+          ],
+        },
+        {
+          avatar: "🚨",
+          name: "Служба безопасности банка",
+          status: "Входящий звонок с неизвестного номера",
+          messages: [
+            " «С вашей карты прямо сейчас пытаются списать все деньги!»",
+            "«Назовите номер карты, срок действия и три цифры с оборота, чтобы мы её защитили.»",
+            "«Не кладите трубку и никому не говорите, у вас 2 минуты»",
+          ],
+          scheme: "Давление и спешка (поддельная служба безопасности)",
+          sign: "Пугают, торопят, запрещают кому-либо говорить и просят секретные данные карты. Настоящему банку не нужны твои коды и три цифры с оборота.",
+          advice:
+            "Положи трубку. Расскажи взрослому и вместе позвоните в банк по номеру, указанному на карте или в официальном приложении. То же правило действует для «тревожных» писем со ссылками.",
+          options: [
+            {
+              type: "danger",
+              text: "Быстро назову данные, чтобы деньги не украли",
+              result:
+                "Именно этими данными мошенники и могут воспользоваться, чтобы списать деньги.",
+            },
+            {
+              type: "risky",
+              text: "Попрошу звонящего доказать, что он из банка",
+              result:
+                "Мошенники заранее готовят убедительные ответы и могут знать твоё имя. Чем дольше разговор, тем сильнее давление.",
+            },
+            {
+              type: "safe",
+              text: "Положу трубку, скажу взрослому и позвоним в банк по номеру с карты",
+              result:
+                "Ты прервал(а) давление и проверяешь информацию там, где мошенник ничего не контролирует.",
+            },
+          ],
+        },
+        {
+          avatar: "📱",
+          name: "Неизвестный номер",
+          status: "Сообщение в Telegram",
+          messages: [
+            "Дам 10 000 тенге, если примешь перевод на свою карту и отправишь дальше.",
+          ],
+          scheme: "Дропперство",
+          sign: "Незнакомец предлагает тебе принять перевод через свою карту и передать другому, говоря про награду.",
+          advice:
+            "Откажись и расскажи взрослым. Любая твоя активность в подозрительных переводах направляет стрелу на тебя.",
+          options: [
+            {
+              type: "risky",
+              text: "Спрошу в чате, точно ли даст он выигрыш, и только потом решу",
+              result: "Продолжая переписку, ты можешь попасться на уловку.",
+            },
+            {
+              type: "safe",
+              text: "Откажусь и пожалуюсь на пользователя",
+              result:
+                "Ты поступил(а) правильно. Мошенник хотел тебя подставить.",
+            },
+            {
+              type: "danger",
+              text: "Совершу перевод, это же бесплатные 10 000 тг.",
+              result:
+                "Пострадавшие от мошенников люди подают в суд иск о неосновательном обогащении. Использование своей банковской карты для перевода чужих денег может привести к блокировке банковского счёта и серьёзным правовым последствиям. Даже если ты не знал(а) о происхождении денег, ситуация может потребовать разбирательства.",
+            },
+          ],
+        },
+        {
+          avatar: "📱",
+          name: "Незнакомец",
+          status: "Сообщение в мессенджере",
+          messages: [
+            "Привет! Мы собираем команду для кастинга в крутой проект.",
+            "У нас жесткий фейсконтроль от ботов и взрослых.",
+            "Скинь быстрый видеокружочек или четкое селфи без фильтров, чтобы я понимал, что ты реальный подросток, и добавлю в закрытый чат.",
+          ],
+          scheme: "Сбор биометрических данных для создания дипфейков.",
+          sign: "Пользователь просит тебя скинуть фото со своим участием.",
+          advice: "Прекратить общение, заблокировать и сообщить взрослому.",
+          options: [
+            {
+              type: "risky",
+              text: "Скинуть старое фото / из интернета, чтобы проверить.",
+              result:
+                "Даже частично скрытое лицо мошенники могут доработать нейросетью или использовать для создания фейкового аккаунта под твоим именем. Кроме того, вступая в диалог, ты даешь манипулятору шанс втереться в доверие и вытянуть другие данные.",
+            },
+            {
+              type: "safe",
+              text: "Проигнорировать сообщение, заблокировать аккаунт и нажать «Пожаловаться»",
+              result:
+                "Отличный выбор! Настоящие игровые турниры и кастинги не проводят проверку через личные «кружочки» в мессенджерах. Блокировка сразу обрывает попытку социальной инженерии и защищает твою биометрию от ИИ-мошенников..",
+            },
+            {
+              type: "danger",
+              text: "Записать «кружочек» или отправить четкое селфи, как просят.",
+              result:
+                "Критическая ошибка. Обычного видео или фото без фильтров достаточно, чтобы нейросеть сгенерировала с твоим лицом дипфейк (фейковое видео компрометирующего характера) для шантажа. Также «оживленное» через ИИ фото могут использовать для обхода проверки личности на криптобиржах или в серых схемах.",
+            },
+          ],
+        },
+        {
+          avatar: "📱",
+          name: "ИГРЫ БЕСПЛАТНО",
+          status: "Сообщение в мессенджере",
+          messages: ["Рабочий мод/чит без бана! Скачать -> Super_Mod_v2.apk."],
+          scheme: "Stealer / Троян",
+          sign: "Тебя просят скачать apk файл, который довольно мало весит.",
+          advice: "Не скачивать файл.",
+          options: [
+            {
+              type: "risky",
+              text: "Скачать файл, но не давать доступ к СМС, а при запуске мода ввести свой основной логин и пароль от игрового аккаунта, чтобы «активировать читы»",
+              result:
+                "Даже без доступа к СМС сам файл может оказаться фишинговым. Вводя логин и пароль от своего основного игрового профиля в неофициальном приложении, ты добровольно передаешь аккаунт со всеми скинами и прогрессом мошенникам.",
+            },
+            {
+              type: "safe",
+              text: "Заблокировать пользователя и не скачивать и не устанавливать файлы из неизвестных источников. Если файл уже загружен — удалить его, не открывая.",
+              result:
+                "Отличный выбор! Официальным играм и безопасным дополнениям никогда не нужен доступ к твоим СМС, звонкам и управлению экраном. Под видом читов и бесплатных модов в Telegram чаще всего распространяют вирусы-воры данных.",
+            },
+            {
+              type: "danger",
+              text: "Разрешить установку из неизвестных источников, установить файл и выдать все запрошенные разрешения (доступ к СМС и экрану).",
+              result:
+                "Внутри файла скрыт вирус-троян (стилер или RAT). Получив доступ к СМС и экрану, программа перехватит коды от твоих аккаунтов (Telegram, Steam, Google) и банковских приложений (Kaspi/Halyk), а также может сама рассылать спам всем твоим контактам.",
+            },
+          ],
+        },
+        {
+          avatar: "👮‍♂️",
+          name: "Департамент полиции дел в сети",
+          status: "Сообщение в мессенджере",
+          messages: [
+            "Следователь департамента полиции Казахстана.",
+            "Прямо сейчас мошенники пытаются оформить крупный кредит на имя твоих родителей и перевести деньги за границу.",
+            "Идет закрытая спецоперация. Ничего не говори маме и папе — они могут все сорвать, и тогда их посадят за соучастие. Чтобы спасти семью, включи видеосвязь, пройди по квартире и покажи, где хранятся наличные и банковские карты.",
+          ],
+          scheme:
+            "Имитация правоохранительных органов и психологическое давление",
+          sign: "Тебя срочно требуют записать видео своего дома цифровым обыском.",
+          advice: "Ничего не делать.",
+          options: [
+            {
+              type: "risky",
+              text: "Не показывать квартиру, но продолжить разговор, пытаясь выяснить подробности, назвать имя/фамилию родителей или их место работы, чтобы «проверить, правда ли это».",
+              result:
+                "Высокий риск. Мошенники — профессиональные психологи. Пока ты остаешься на линии, они будут усиливать панику, угрожать тюрьмой и вытягивать из тебя личные данные родителей, которые потом используют для нового этапа обмана.",
+            },
+            {
+              type: "safe",
+              text: "Пожаловаться, заблокировать номер и сразу позвонить родителям.",
+              result:
+                "Правоохранительные органы РК вызывают граждан официальной повесткой, а при угрозе кредита родители сами могут проверить данные в приложении eGov Mobile",
+            },
+            {
+              type: "danger",
+              text: "Поверить, сохранить тайну от родителей, включить видеосвязь и показать, где лежат деньги или сфотографировать банковские карты родителей.",
+              result:
+                "Настоящие полицейские и следователи никогда не звонят детям в мессенджерах, не проводят «обыски» по видеосвязи и не запрещают рассказывать родителям.",
+            },
+          ],
+        },
+      ];
 
-/* =========================================================
+      /* =========================================================
    3. ЗВАНИЯ (проверяются сверху вниз)
    min — минимальный процент для получения звания
    ========================================================= */
-const RANKS = [
-  { min: 90, icon: "🏆", title: "Киберстраж",        text: "Превосходно! Ты уверенно распознаёшь уловки. Поделись знаниями с друзьями и семьёй." },
-  { min: 70, icon: "🥈", title: "Внимательный защитник", text: "Хороший результат! Ещё немного осторожности, и будет идеально." },
-  { min: 40, icon: "🔎", title: "Начинающий детектив",   text: "Часть ловушек ты замечаешь. Повтори правила и попробуй ещё раз." },
-  { min: 0,  icon: "🌱", title: "Новичок киберзащиты",   text: "Хорошо, что это тренировка! Прочитай правила и пройди заново." }
-];
+      const RANKS = [
+        {
+          min: 90,
+          icon: "🏆",
+          title: "Киберстраж",
+          text: "Превосходно! Ты уверенно распознаёшь уловки. Поделись знаниями с друзьями и семьёй.",
+        },
+        {
+          min: 70,
+          icon: "🥈",
+          title: "Внимательный защитник",
+          text: "Хороший результат! Ещё немного осторожности, и будет идеально.",
+        },
+        {
+          min: 40,
+          icon: "🔎",
+          title: "Начинающий детектив",
+          text: "Часть ловушек ты замечаешь. Повтори правила и попробуй ещё раз.",
+        },
+        {
+          min: 0,
+          icon: "🌱",
+          title: "Новичок киберзащиты",
+          text: "Хорошо, что это тренировка! Прочитай правила и пройди заново.",
+        },
+      ];
 
-/* =========================================================
+      /* =========================================================
    4. ЛОГИКА ИГРЫ (обычно менять не нужно)
    ========================================================= */
-const $ = (id) => document.getElementById(id);
+      const $ = (id) => document.getElementById(id);
 
-let current = 0;              // номер текущего сценария (с нуля)
-let cyberIndex = START_INDEX; // текущий индекс защиты
+      let current = 0; // номер текущего сценария (с нуля)
+      let cyberIndex = START_INDEX; // текущий индекс защиты
 
-// Создаёт HTML-элемент с классом и текстом
-function createElement(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text) el.textContent = text;
-  return el;
-}
+      // Создаёт HTML-элемент с классом и текстом
+      function createElement(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text) el.textContent = text;
+        return el;
+      }
 
-// Показывает один экран и прячет остальные
-function showScreen(id) {
-  ["startScreen", "gameScreen", "finalScreen"].forEach((name) => {
-    $(name).classList.toggle("hidden", name !== id);
-  });
-  $("topbar").classList.toggle("hidden", id === "startScreen");
-  $(id).scrollTop = 0;
-}
+      // Показывает один экран и прячет остальные
+      function showScreen(id) {
+        ["startScreen", "gameScreen", "finalScreen"].forEach((name) => {
+          $(name).classList.toggle("hidden", name !== id);
+        });
+        $("topbar").classList.toggle("hidden", id === "startScreen");
+        $(id).scrollTop = 0;
+      }
 
-// Обновляет прогресс-бар
-function updateIndex() {
-  const value = Math.round(cyberIndex);
-  $("indexValue").textContent = value + "%";
-  $("progressFill").style.width = value + "%";
-  $("progressFill").style.backgroundColor =
-    value >= 70 ? "#16a34a" : value >= 40 ? "#eab308" : "#dc2626";
-  $("progress").setAttribute("aria-valuenow", value);
-}
+      // Обновляет прогресс-бар
+      function updateIndex() {
+        const value = Math.round(cyberIndex);
+        $("indexValue").textContent = value + "%";
+        $("progressFill").style.width = value + "%";
+        $("progressFill").style.backgroundColor =
+          value >= 70 ? "#16a34a" : value >= 40 ? "#eab308" : "#dc2626";
+        $("progress").setAttribute("aria-valuenow", value);
+      }
 
-// Перемешивает варианты, чтобы правильный не стоял на одном месте
-function shuffle(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+      // Перемешивает варианты, чтобы правильный не стоял на одном месте
+      function shuffle(list) {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
 
-function startGame() {
-  current = 0;
-  cyberIndex = START_INDEX;
-  updateIndex();
-  showScenario();
-}
+      function startGame() {
+        current = 0;
+        cyberIndex = START_INDEX;
+        updateIndex();
+        showScenario();
+      }
 
-function showScenario() {
-  const s = SCENARIOS[current];
-  showScreen("gameScreen");
+      function showScenario() {
+        const s = SCENARIOS[current];
+        showScreen("gameScreen");
 
-  $("scenarioNumber").textContent = `Сценарий ${current + 1} из ${SCENARIOS.length}`;
-  $("avatar").textContent = s.avatar;
-  $("senderName").textContent = s.name;
-  $("senderStatus").textContent = s.status;
+        $("scenarioNumber").textContent =
+          `Сценарий ${current + 1} из ${SCENARIOS.length}`;
+        $("avatar").textContent = s.avatar;
+        $("senderName").textContent = s.name;
+        $("senderStatus").textContent = s.status;
 
-  $("chat").replaceChildren();
-  s.messages.forEach((message, i) => {
-    const bubble = createElement("div", "bubble", message);
-    bubble.style.animationDelay = i * 0.25 + "s"; // сообщения появляются по очереди
-    $("chat").appendChild(bubble);
-  });
+        $("chat").replaceChildren();
+        s.messages.forEach((message, i) => {
+          const bubble = createElement("div", "bubble", message);
+          bubble.style.animationDelay = i * 0.25 + "s"; // сообщения появляются по очереди
+          $("chat").appendChild(bubble);
+        });
 
-  $("options").replaceChildren();
-  shuffle(s.options).forEach((option) => {
-    const button = createElement("button", "btn-option", option.text);
-    button.dataset.type = option.type;
-    button.addEventListener("click", () => chooseOption(option, button));
-    $("options").appendChild(button);
-  });
+        $("options").replaceChildren();
+        shuffle(s.options).forEach((option) => {
+          const button = createElement("button", "btn-option", option.text);
+          button.dataset.type = option.type;
+          button.addEventListener("click", () => chooseOption(option, button));
+          $("options").appendChild(button);
+        });
 
-  $("feedback").replaceChildren();
-  $("nextButton").classList.add("hidden");
-}
+        $("feedback").replaceChildren();
+        $("nextButton").classList.add("hidden");
+      }
 
-function chooseOption(option, clicked) {
-  const s = SCENARIOS[current];
+      function chooseOption(option, clicked) {
+        const s = SCENARIOS[current];
 
-  // Блокируем кнопки и подсвечиваем выбранный и безопасный ответы
-  $("options").querySelectorAll("button").forEach((button) => {
-    button.disabled = true;
-    if (button.dataset.type === "safe") button.classList.add("safe");
-  });
-  clicked.classList.add("chosen", option.type);
+        // Блокируем кнопки и подсвечиваем выбранный и безопасный ответы
+        $("options")
+          .querySelectorAll("button")
+          .forEach((button) => {
+            button.disabled = true;
+            if (button.dataset.type === "safe") button.classList.add("safe");
+          });
+        clicked.classList.add("chosen", option.type);
 
-  // Меняем индекс, не выходя за пределы 0–100
-  cyberIndex = Math.min(100, Math.max(0, cyberIndex + POINTS[option.type]));
-  updateIndex();
+        // Меняем индекс, не выходя за пределы 0–100
+        cyberIndex = Math.min(
+          100,
+          Math.max(0, cyberIndex + POINTS[option.type]),
+        );
+        updateIndex();
 
-  // Собираем разбор ответа
-  const box = createElement("div", "feedback " + option.type);
-  box.append(
-    createElement("h2", "", VERDICTS[option.type]),
-    createElement("p", "", option.result),
-    createElement("span", "tag", "Схема: " + s.scheme),
-    createElement("h3", "", "🔍 Что выдало мошенника"),
-    createElement("p", "", s.sign),
-    createElement("h3", "", "👍 Как поступить правильно"),
-    createElement("p", "", s.advice)
-  );
-  $("feedback").appendChild(box);
+        // Собираем разбор ответа
+        const box = createElement("div", "feedback " + option.type);
+        box.append(
+          createElement("h2", "", VERDICTS[option.type]),
+          createElement("p", "", option.result),
+          createElement("span", "tag", "Схема: " + s.scheme),
+          createElement("h3", "", "🔍 Что выдало мошенника"),
+          createElement("p", "", s.sign),
+          createElement("h3", "", "👍 Как поступить правильно"),
+          createElement("p", "", s.advice),
+        );
+        $("feedback").appendChild(box);
 
-  const isLast = current === SCENARIOS.length - 1;
-  $("nextButton").textContent = isLast ? "Узнать результат 🏁" : "Следующий сценарий →";
-  $("nextButton").classList.remove("hidden");
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
-}
+        const isLast = current === SCENARIOS.length - 1;
+        $("nextButton").textContent = isLast
+          ? "Узнать результат 🏁"
+          : "Следующий сценарий →";
+        $("nextButton").classList.remove("hidden");
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
-function nextStep() {
-  current++;
-  if (current < SCENARIOS.length) showScenario();
-  else showFinal();
-}
+      function nextStep() {
+        current++;
+        if (current < SCENARIOS.length) showScenario();
+        else showFinal();
+      }
 
-function showFinal() {
-  const value = Math.round(cyberIndex);
-  const rank = RANKS.find((r) => value >= r.min);
+      function showFinal() {
+        const value = Math.round(cyberIndex);
+        const rank = RANKS.find((r) => value >= r.min);
 
-  showScreen("finalScreen");
-  $("scenarioNumber").textContent = "Игра пройдена";
-  $("rankIcon").textContent = rank.icon;
-  $("finalScore").textContent = value + "%";
-  $("rankTitle").textContent = "Звание: " + rank.title;
-  $("rankText").textContent = rank.text;
-}
+        showScreen("finalScreen");
+        $("scenarioNumber").textContent = "Игра пройдена";
+        $("rankIcon").textContent = rank.icon;
+        $("finalScore").textContent = value + "%";
+        $("rankTitle").textContent = "Звание: " + rank.title;
+        $("rankText").textContent = rank.text;
+      }
 
-// Подключаем кнопки
-$("startButton").addEventListener("click", startGame);
-$("nextButton").addEventListener("click", nextStep);
-$("restartButton").addEventListener("click", startGame);
-</script>
-</body>
+      // Подключаем кнопки
+      $("startButton").addEventListener("click", startGame);
+      $("nextButton").addEventListener("click", nextStep);
+      $("restartButton").addEventListener("click", startGame);
+    </script>
+    <script>
+      function toggleHelp(open) {
+        document.getElementById("helpScreen").classList.toggle("hidden", !open);
+        document.getElementById("startScreen").classList.toggle("hidden", open);
+      }
+      document
+        .getElementById("helpButton")
+        .addEventListener("click", () => toggleHelp(true));
+      document
+        .getElementById("backButton")
+        .addEventListener("click", () => toggleHelp(false));
+    </script>
+    <script>
+      const checks = document.querySelectorAll("#checklist input");
+      const tips = document.getElementById("tips");
+
+      // Считаем отмеченные пункты
+      function countChecks() {
+        const done = [...checks].filter((c) => c.checked).length;
+        document.getElementById("checkCount").textContent =
+          done + "/" + checks.length;
+        tips.innerHTML = "";
+      }
+      checks.forEach((c) => c.addEventListener("change", countChecks));
+
+      // Рекомендации по неотмеченным пунктам
+      document.getElementById("tipsButton").addEventListener("click", () => {
+        const missed = [...checks].filter((c) => !c.checked);
+        tips.innerHTML = missed.length
+          ? "<b>Что улучшить:</b><ul style='padding-left:20px'>" +
+            missed.map((c) => "<li>" + c.dataset.tip + "</li>").join("") +
+            "</ul>"
+          : "<b>🎉 Отлично! Все привычки отмечены. Продолжай в том же духе.</b>";
+      });
+
+      // При повторном прохождении очищаем чек-лист
+      document.getElementById("restartButton").addEventListener("click", () => {
+        checks.forEach((c) => (c.checked = false));
+        countChecks();
+      });
+    </script>
+    <script>
+      function toggleLibrary(open) {
+        document
+          .getElementById("libraryScreen")
+          .classList.toggle("hidden", !open);
+        document.getElementById("finalScreen").classList.toggle("hidden", open);
+      }
+      document
+        .getElementById("libraryButton")
+        .addEventListener("click", () => toggleLibrary(true));
+      document
+        .getElementById("libraryBack")
+        .addEventListener("click", () => toggleLibrary(false));
+
+      // Предупреждение перед переходом на другой сайт
+      document.querySelectorAll(".source").forEach((button) => {
+        button.addEventListener("click", () => {
+          const url = button.dataset.url;
+          if (
+            confirm(
+              "Ты переходишь на другой сайт:\n" +
+                new URL(url).hostname +
+                "\nОткрыть в новой вкладке?",
+            )
+          ) {
+            window.open(url, "_blank", "noopener");
+          }
+        });
+      });
+    </script>
+  </body>
 </html>
